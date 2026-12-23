@@ -22,7 +22,7 @@ The first failure freezes the engine. The debug probes retain the failing byte a
 With the board powered and JTAG connected, run the following from this directory in a Vivado command prompt. This reprograms SRAM and starts a fresh test.
 
 ```text
-vivado -mode batch -log sustained-run/hardware-test.log -source test.tcl -tclargs sustained-run/build/ddr3_test.runs/impl_1/bench_wrapper.bit sustained-run/build/ddr3_test.runs/impl_1/bench_wrapper.ltx 120
+vivado -mode batch -log build/hardware-test.log -source test.tcl -tclargs build/ddr3_test/ddr3_test_impl_1/bench_wrapper.bit build/ddr3_test/ddr3_test.runs/impl_1/bench_wrapper.ltx 120
 ```
 
 The duration is in seconds. The host samples the hardware via VIO, checks calibration, progress and sticky errors, and prints status roughly every ten seconds. For the reported minimum byte count, it excludes the first sweep that may already be underway when sampling begins. Hardware keeps testing after the monitor exits, until a failure, power cycle or reconfiguration. A power cycle restores the blink design saved in boot flash.
