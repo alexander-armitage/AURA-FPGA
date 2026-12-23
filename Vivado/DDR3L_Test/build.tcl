@@ -12,7 +12,7 @@ proc wire {a args} {
 set mig [ip ram mig_7series]
 # Reuse the generated MIG XML writer from the board project without creating
 # its processor, Ethernet controllers or other peripherals.
-set fd [open [file join $here ../bd/System.tcl]]
+set fd [open [file join $here ../System_Design/bd/System.tcl]]
 set script [read $fd]
 close $fd
 set procname write_mig_file_System_mig_7series_0_0

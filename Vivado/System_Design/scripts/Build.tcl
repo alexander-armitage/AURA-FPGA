@@ -25,7 +25,8 @@ set script_dir [file dirname [file normalize [info script]]]
 # Vivado directory:
 #   AURA-FPGA/Vivado/
 
-set vivado_dir [file normalize "$script_dir/.."]
+set project_dir [file normalize "$script_dir/.."]
+set vivado_dir [file normalize "$project_dir/.."]
 
 # Repository root:
 #   AURA-FPGA/
@@ -35,13 +36,13 @@ set root_dir [file normalize "$vivado_dir/.."]
 # Generated build directory:
 #   AURA-FPGA/Vivado/build/
 
-set build_dir "$vivado_dir/build"
+set build_dir "$project_dir/build"
 
 # Source directories
 
-set rtl_dir         "$root_dir/rtl"
-set constraints_dir "$vivado_dir/constraints"
-set bd_script       "$vivado_dir/bd/System.tcl"
+set rtl_dir         "$root_dir/Vivado/System_Design/rtl"
+set constraints_dir "$project_dir/constraints"
+set bd_script       "$project_dir/bd/System.tcl"
 
 
 # ============================================================
