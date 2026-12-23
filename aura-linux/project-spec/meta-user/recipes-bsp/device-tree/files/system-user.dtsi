@@ -1,0 +1,36 @@
+/include/ "system-conf.dtsi"
+/ {
+};
+
+&axi_quad_spi_0 {
+    status = "okay";
+
+    #address-cells = <1>;
+    #size-cells = <0>;
+
+    flash@0 {
+        compatible = "jedec,spi-nor";
+        reg = <0>;
+        spi-max-frequency = <6250000>;
+        spi-rx-bus-width = <1>;
+        spi-tx-bus-width = <1>;
+
+        partitions {
+            compatible = "fixed-partitions";
+            #address-cells = <1>;
+            #size-cells = <1>;
+
+            partition@0 {
+                label = "reserved";
+                reg = <0x00000000 0x01000000>;
+                read-only;
+            };
+
+            partition@1000000 {
+                label = "data";
+                reg = <0x01000000 0x01000000>;
+                read-only;
+            };
+        };
+    };
+};

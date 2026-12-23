@@ -1,0 +1,199 @@
+Correct MicroBlaze BFD and disassembler types for modern host compilers.
+
+Upstream-Status: Pending
+
+--- a/bfd/elf64-microblaze.c
++++ b/bfd/elf64-microblaze.c
+@@ -809,26 +809,6 @@
+   return _bfd_elf_is_local_label_name (abfd, name);
+ }
+ 
+-/* The microblaze linker (like many others) needs to keep track of
+-   the number of relocs that it decides to copy as dynamic relocs in
+-   check_relocs for each symbol. This is so that it can later discard
+-   them if they are found to be unnecessary.  We store the information
+-   in a field extending the regular ELF linker hash table.  */
+-
+-struct elf64_mb_dyn_relocs
+-{
+-  struct elf64_mb_dyn_relocs *next;
+-
+-  /* The input section of the reloc.  */
+-  asection *sec;
+-
+-  /* Total number of relocs copied for the input section.  */
+-  bfd_size_type count;
+-
+-  /* Number of pc-relative relocs copied for the input section.  */
+-  bfd_size_type pc_count;
+-};
+-
+ /* ELF linker hash entry.  */
+ 
+ struct elf64_mb_link_hash_entry
+@@ -836,7 +816,7 @@
+   struct elf_link_hash_entry elf;
+ 
+   /* Track dynamic relocs copied for this symbol.  */
+-  struct elf64_mb_dyn_relocs *dyn_relocs;
++  struct elf_dyn_relocs *dyn_relocs;
+ 
+   /* TLS Reference Types for the symbol; Updated by check_relocs */
+ #define TLS_GD     1  /* GD reloc. */
+@@ -1812,10 +1792,10 @@
+ 
+    Note: We only use this hook to catch endian mismatches.  */
+ static bool
+-microblaze_elf_merge_private_bfd_data (bfd * ibfd, bfd * obfd)
++microblaze_elf_merge_private_bfd_data (bfd *ibfd, struct bfd_link_info *info)
+ {
+   /* Check if we have the same endianess.  */
+-  if (! _bfd_generic_verify_endian_match (ibfd, obfd))
++  if (! _bfd_generic_verify_endian_match (ibfd, info))
+     return false;
+ 
+   return true;
+@@ -2798,8 +2778,8 @@
+                     && (h->root.type == bfd_link_hash_defweak
+                         || !h->def_regular)))
+               {
+-                struct elf64_mb_dyn_relocs *p;
+-                struct elf64_mb_dyn_relocs **head;
++                struct elf_dyn_relocs *p;
++                struct elf_dyn_relocs **head;
+ 
+                 /* When creating a shared object, we must copy these
+                    relocs into the output file.  We create a reloc
+@@ -2843,14 +2823,14 @@
+ 		      return false;
+ 
+ 		    vpp = &elf_section_data (s)->local_dynrel;
+-		    head = (struct elf64_mb_dyn_relocs **) vpp;
++		    head = (struct elf_dyn_relocs **) vpp;
+ 		  }
+ 
+ 		p = *head;
+ 		if (p == NULL || p->sec != sec)
+ 		  {
+ 		    size_t amt = sizeof *p;
+-		    p = ((struct elf64_mb_dyn_relocs *)
++		    p = ((struct elf_dyn_relocs *)
+ 			 bfd_alloc (htab->elf.dynobj, amt));
+ 		    if (p == NULL)
+ 		      return false;
+@@ -2917,8 +2897,8 @@
+     {
+       if (edir->dyn_relocs != NULL)
+ 	{
+-	  struct elf64_mb_dyn_relocs **pp;
+-	  struct elf64_mb_dyn_relocs *p;
++	  struct elf_dyn_relocs **pp;
++	  struct elf_dyn_relocs *p;
+ 
+ 	  if (ind->root.type == bfd_link_hash_indirect)
+ 	    abort ();
+@@ -2927,7 +2907,7 @@
+ 	     list.  Merge any entries against the same section.  */
+ 	  for (pp = &eind->dyn_relocs; (p = *pp) != NULL; )
+ 	    {
+-	      struct elf64_mb_dyn_relocs *q;
++	      struct elf_dyn_relocs *q;
+ 
+ 	      for (q = edir->dyn_relocs; q != NULL; q = q->next)
+ 		if (q->sec == p->sec)
+@@ -2958,7 +2938,7 @@
+ {
+   struct elf64_mb_link_hash_table *htab;
+   struct elf64_mb_link_hash_entry * eh;
+-  struct elf64_mb_dyn_relocs *p;
++  struct elf_dyn_relocs *p;
+   asection *sdynbss;
+   asection *s, *srel;
+   unsigned int power_of_two;
+@@ -3102,7 +3082,7 @@
+   struct bfd_link_info *info;
+   struct elf64_mb_link_hash_table *htab;
+   struct elf64_mb_link_hash_entry *eh;
+-  struct elf64_mb_dyn_relocs *p;
++  struct elf_dyn_relocs *p;
+ 
+   if (h->root.type == bfd_link_hash_indirect)
+     return true;
+@@ -3235,7 +3215,7 @@
+ 	  && (h->forced_local
+ 	      || info->symbolic))
+ 	{
+-	  struct elf64_mb_dyn_relocs **pp;
++	  struct elf_dyn_relocs **pp;
+ 
+ 	  for (pp = &eh->dyn_relocs; (p = *pp) != NULL; )
+ 	    {
+@@ -3329,7 +3309,7 @@
+ 	{
+ 	  struct elf_dyn_relocs *p;
+ 
+-	  for (p = ((struct elf64_mb_dyn_relocs *)
++	  for (p = ((struct elf_dyn_relocs *)
+ 		    elf_section_data (s)->local_dynrel);
+ 	       p != NULL;
+ 	       p = p->next)
+--- a/opcodes/microblaze-dis.c
++++ b/opcodes/microblaze-dis.c
+@@ -143,6 +143,7 @@
+   return p;
+ }
+ 
++static char *
+ get_field_imm16 (struct string_buf *buf, long instr)
+ {
+   char *p = strbuf (buf);
+--- a/gas/config/tc-microblaze.c
++++ b/gas/config/tc-microblaze.c
+@@ -410,7 +410,7 @@
+   opcode_hash_control = str_htab_create ();
+ 
+   /* Insert unique names into hash table.  */
+-  for (opcode = (struct microblaze_opcodes *)microblaze_opcodes; opcode->name; opcode ++)
++  for (opcode = microblaze_opcodes; opcode->name; opcode ++)
+     {
+       if (strcmp (prev_name, opcode->name))
+ 	{
+@@ -1546,7 +1546,11 @@
+           reg1 = 0;
+         }
+       if (strcmp (op_end, ""))
+-        op_end = parse_reg (op_end + 1, &immed);  /* Get rfslN.  */
++        {
++          unsigned rfsl = 0;
++          op_end = parse_reg (op_end + 1, &rfsl);
++          immed = rfsl;
++        }
+       else
+ 	{
+           as_fatal (_("Error in statement syntax"));
+@@ -1689,7 +1693,11 @@
+           reg1 = 0;
+         }
+       if (strcmp (op_end, ""))
+-        op_end = parse_reg (op_end + 1, &immed);  /* Get rfslN.  */
++        {
++          unsigned rfsl = 0;
++          op_end = parse_reg (op_end + 1, &rfsl);
++          immed = rfsl;
++        }
+       else
+ 	{
+           as_fatal (_("Error in statement syntax"));
+@@ -1707,7 +1715,11 @@
+ 
+     case INST_TYPE_RFSL:
+       if (strcmp (op_end, ""))
+-        op_end = parse_reg (op_end + 1, &immed);  /* Get rfslN.  */
++        {
++          unsigned rfsl = 0;
++          op_end = parse_reg (op_end + 1, &rfsl);
++          immed = rfsl;
++        }
+       else
+ 	{
+           as_fatal (_("Error in statement syntax"));

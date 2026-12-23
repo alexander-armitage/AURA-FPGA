@@ -1,0 +1,39 @@
+Skip bundled call_once when already supplied by host libc.
+
+Upstream-Status: Pending
+
+--- a/src/mesa/compat/c11/threads_posix.h
++++ b/src/mesa/compat/c11/threads_posix.h
+@@ -51,7 +51,6 @@
+ #include <pthread.h>
+ 
+ /*---------------------------- macros ----------------------------*/
+-#define ONCE_FLAG_INIT PTHREAD_ONCE_INIT
+ #ifdef INIT_ONCE_STATIC_INIT
+ #define TSS_DTOR_ITERATIONS PTHREAD_DESTRUCTOR_ITERATIONS
+ #else
+@@ -66,7 +65,6 @@
+ typedef pthread_t       thrd_t;
+ typedef pthread_key_t   tss_t;
+ typedef pthread_mutex_t mtx_t;
+-typedef pthread_once_t  once_flag;
+ 
+ 
+ /*
+@@ -89,12 +87,16 @@
+ 
+ 
+ /*--------------- 7.25.2 Initialization functions ---------------*/
++#ifndef ONCE_FLAG_INIT
++#define ONCE_FLAG_INIT PTHREAD_ONCE_INIT
++typedef pthread_once_t once_flag;
+ // 7.25.2.1
+ static inline void
+ call_once(once_flag *flag, void (*func)(void))
+ {
+     pthread_once(flag, func);
+ }
++#endif
+ 
+ 
+ /*------------- 7.25.3 Condition variable functions -------------*/

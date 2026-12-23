@@ -1,0 +1,47 @@
+Use libc's call_once when stdlib.h already exposes ONCE_FLAG_INIT.
+Keep Mesa's pthread-based condition variables for EGL.
+
+Upstream-Status: Pending
+
+--- a/src/c11/threads.h
++++ b/src/c11/threads.h
+@@ -118,8 +118,12 @@
+ typedef pthread_t       thrd_t;
+ typedef pthread_key_t   tss_t;
+ typedef pthread_mutex_t mtx_t;
++#ifdef ONCE_FLAG_INIT
++#  define MESA_LIBC_CALL_ONCE
++#else
+ typedef pthread_once_t  once_flag;
+ #  define ONCE_FLAG_INIT PTHREAD_ONCE_INIT
++#endif
+ #  ifdef PTHREAD_DESTRUCTOR_ITERATIONS
+ #    define TSS_DTOR_ITERATIONS PTHREAD_DESTRUCTOR_ITERATIONS
+ #  else
+@@ -148,7 +152,9 @@
+ 
+ /*-------------------------- functions --------------------------*/
+ 
++#ifndef MESA_LIBC_CALL_ONCE
+ void call_once(once_flag *, void (*)(void));
++#endif
+ int cnd_broadcast(cnd_t *);
+ void cnd_destroy(cnd_t *);
+ int cnd_init(cnd_t *);
+--- a/src/c11/impl/threads_posix.c
++++ b/src/c11/impl/threads_posix.c
+@@ -69,12 +69,14 @@
+ 
+ 
+ /*--------------- 7.25.2 Initialization functions ---------------*/
++#ifndef MESA_LIBC_CALL_ONCE
+ // 7.25.2.1
+ void
+ call_once(once_flag *flag, void (*func)(void))
+ {
+     pthread_once(flag, func);
+ }
++#endif
+ 
+ 
+ /*------------- 7.25.3 Condition variable functions -------------*/

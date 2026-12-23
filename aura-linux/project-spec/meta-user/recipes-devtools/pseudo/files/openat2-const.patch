@@ -1,0 +1,9 @@
+Match the host libc prototype for openat2 when generating the native wrapper.
+
+Upstream-Status: Pending
+
+--- a/ports/linux/openat2/wrapfuncs.in
++++ b/ports/linux/openat2/wrapfuncs.in
+@@ -1 +1 @@
+-int openat2(int dirfd, const char *path, struct open_how *how, size_t size);
++int openat2(int dirfd, const char *path, const struct open_how *how, size_t size);
