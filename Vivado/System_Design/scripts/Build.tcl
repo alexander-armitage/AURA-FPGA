@@ -34,7 +34,7 @@ set vivado_dir [file normalize "$project_dir/.."]
 set root_dir [file normalize "$vivado_dir/.."]
 
 # Generated build directory:
-#   AURA-FPGA/Vivado/build/
+#   AURA-FPGA/Vivado/System_Design/build/
 
 set build_dir "$project_dir/build"
 
@@ -86,6 +86,7 @@ if {![file exists $bd_script]} {
 # ============================================================
 
 file mkdir $build_dir
+cd $build_dir
 
 
 # ============================================================

@@ -77,10 +77,10 @@ Use a fresh checkout on a Linux filesystem, with no spaces in the path. Install 
 The checked-in Petalinux/hardware/System.xsa is the original handoff. To regenerate it, run from the checkout root with Vivado 2026.1 on PATH.
 
 ```bash
-vivado -mode batch -source Vivado/Stripped_System_Design/build.tcl
+(cd Vivado/Stripped_System_Design && vivado -mode batch -source scripts/Build.tcl)
 ```
 
-The script copies the block design and MIG inputs, generates the wrapper and builds under Vivado/Stripped_System_Design/build. Review timing.rpt before using System.xsa. Move an existing build directory aside before rerunning. The full System project is independent.
+The script copies the block design and MIG inputs, generates the wrapper and builds under Vivado/Stripped_System_Design/build. Review `build/timing.rpt` before using the matching `build/System.bit` and `build/System.xsa`. The XSA includes the bitstream. Use the regenerated XSA with the configure command below and rebuild Linux. Move an existing build directory aside before rerunning. The full System project is independent.
 
 ### Linux
 

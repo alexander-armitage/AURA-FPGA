@@ -12,27 +12,10 @@ proc wire {a args} {
     foreach b $args {connect_bd_net [get_bd_pins $a] [get_bd_pins $b]}
 }
 set mig [ip ram mig_7series]
-# Reuse the generated MIG XML writer from the board project without creating
-# its processor, Ethernet controllers or other peripherals.
-set fd [open [file join $here ../System_Design/bd/System.tcl]]
-set script [read $fd]
-close $fd
-set procname write_mig_file_System_mig_7series_0_0
-set first [string first "proc $procname " $script]
-set last [string first "# End of $procname" $script $first]
-if {$first < 0 || $last < 0} {error "Board MIG configuration missing"}
-eval [string range $script $first [expr {$last - 1}]]
+# The standalone bench uses a 128-bit AXI interface.
 set ram_ip [get_ips [get_property CONFIG.Component_Name $mig]]
 set xml [file join [get_property IP_DIR $ram_ip] mig_b.prj]
-$procname $xml
-set fd [open $xml r]
-set board_xml [read $fd]
-close $fd
-set width_tag {<C0_S_AXI_DATA_WIDTH>32</C0_S_AXI_DATA_WIDTH>}
-if {[string first $width_tag $board_xml] < 0} {error "Unexpected board MIG AXI width"}
-set fd [open $xml w]
-puts -nonewline $fd [string map [list $width_tag {<C0_S_AXI_DATA_WIDTH>128</C0_S_AXI_DATA_WIDTH>}] $board_xml]
-close $fd
+file copy -force [file join $here mig.prj] $xml
 set_property -dict {CONFIG.BOARD_MIG_PARAM Custom CONFIG.MIG_DONT_TOUCH_PARAM Custom CONFIG.RESET_BOARD_INTERFACE Custom CONFIG.XML_INPUT_FILE mig_b.prj} $mig
 set pll [ip refclk_gen clk_wiz]
 set_property -dict {CONFIG.PRIM_IN_FREQ 100 CONFIG.CLKOUT1_REQUESTED_OUT_FREQ 200 CONFIG.USE_RESET false CONFIG.USE_LOCKED true} $pll

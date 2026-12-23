@@ -1,6 +1,8 @@
 # Vivado projects
 
 Each project has its own source files, build Tcl script, README, and generated `build/` directory. Vivado generated output is ignored by Git. A fresh clone recreates it by running the project's build script.
+Each project owns its board constraints. The full design uses `System_Design/constraints/System.xdc`, the Linux design uses `Stripped_System_Design/constraints/Stripped_System.xdc`, and the DDR3L test uses `DDR3L_Test/board.xdc`.
+
 
 ## Requirements
 
@@ -13,23 +15,55 @@ Vivado Tcl uses forward slashes in paths on Windows and Linux. Quote paths conta
 
 ## Build the main system design
 
+This project is the Linux system the project was designed to be able to handle. This was used to define the hardware requirements during PCB design, and was used to validate the DDR3L pinouts, and clock speed.
+
+> **NOTE:** This is still under development and represents the future goal for full hardware validation - 2 100MBps Ethernet outputs, SD Card storage for Linux, and more communication protocols.
+
 Windows PowerShell, after Vivado is on `PATH`:
 
 ```powershell
-vivado.bat -mode batch -source Vivado/System_Design/scripts/Build.tcl
+Push-Location Vivado/System_Design
+vivado.bat -mode batch -source scripts/Build.tcl
+Pop-Location
 ```
 
 Linux, from a Vivado settings shell:
 
 ```sh
-vivado -mode batch -source Vivado/System_Design/scripts/Build.tcl
+(cd Vivado/System_Design && vivado -mode batch -source scripts/Build.tcl)
 ```
 
 The script creates `Vivado/System_Design/build/System_Design/System_Design.xpr`, synthesizes, implements, and writes a bitstream. Open that `.xpr` in Vivado for normal GUI review. The bitstream is under `Vivado/System_Design/build/System_Design/System_Design.runs/impl_1/`.
 
 To program FPGA SRAM in the GUI, open Hardware Manager, connect to the JTAG target, open the target, select the XC7A35T, then select **Program Device** and choose the `.bit` file from `impl_1`. Programming SRAM does not write boot flash.
 
+## Build the stripped system for Linux
+
+This project is based off of the system design the board was designed for. It removes all non-essential peripherals such as Ethernet and the SD Card to perform a minimalist bring-up.
+
+Use Vivado 2026.1. For a repeat build, first close the stripped project and move its existing `build/` directory aside.
+
+Linux
+
+```sh
+(cd Vivado/Stripped_System_Design && vivado -mode batch -source scripts/Build.tcl)
+```
+
+Windows PowerShell
+
+```powershell
+Push-Location Vivado/Stripped_System_Design
+vivado.bat -mode batch -source scripts/Build.tcl
+Pop-Location
+```
+
+Under `Vivado/Stripped_System_Design/build/`, check `timing.rpt`, then use `System.bit` for FPGA programming and `System.xsa` for the [PetaLinux build](../Petalinux/README.md). The XSA embeds the same bitstream. Open `project/stripped.xpr` to inspect the generated project.
+
 ## Build the DDR3L test
+
+The DDR3L folder is standalone. In the DDR3L archive, open a Vivado shell in `Vivado/DDR3L_Test` and run `vivado -mode batch -source test.tcl` to use the prebuilt files. This overwrites DDR. The commands below rebuild from source.
+
+This is an AI generated test bench which was used to test the functionality of the DDR3L prior to attempting to boot Linux in order to isolate the largest potential hardware issue.
 
 Windows PowerShell:
 
@@ -43,18 +77,18 @@ Linux:
 vivado -mode batch -source Vivado/DDR3L_Test/build.tcl
 ```
 
-The output project is `Vivado/DDR3L_Test/build/ddr3_test/ddr3_test.xpr`. Open it in Vivado to inspect the sweep engine, MIG and VIO. The generated bitstream and matching probes file are in `Vivado/DDR3L_Test/build/ddr3_test.runs/impl_1/`.
+The output project is `Vivado/DDR3L_Test/build/ddr3_test/ddr3_test.xpr`. Open it in Vivado to inspect the sweep engine, MIG and VIO. The generated bitstream and matching probes file are in `Vivado/DDR3L_Test/build/ddr3_test/ddr3_test.runs/impl_1/`.
 
 Connect and power the board, then launch the hardware test from the repository root:
 
 ```powershell
-vivado.bat -mode batch -source Vivado/DDR3L_Test/test.tcl -tclargs Vivado/DDR3L_Test/build/ddr3_test.runs/impl_1/bench_wrapper.bit Vivado/DDR3L_Test/build/ddr3_test.runs/impl_1/bench_wrapper.ltx 120
+vivado.bat -mode batch -source Vivado/DDR3L_Test/test.tcl -tclargs Vivado/DDR3L_Test/build/ddr3_test/ddr3_test.runs/impl_1/bench_wrapper.bit Vivado/DDR3L_Test/build/ddr3_test/ddr3_test.runs/impl_1/bench_wrapper.ltx 120
 ```
 
 On Linux, use `vivado` instead of `vivado.bat`. This loads FPGA SRAM over JTAG and runs for 120 seconds. It does not program boot flash. The test overwrites external DDR memory during the session. See [DDR3L test documentation](DDR3L_Test/README.md) for the test method and recorded result.
 
 ## GitHub workflow
 
-Commit the Tcl scripts, HDL, constraints, block design source, and instructions. Do not commit the generated `build/`, `.Xil/`, run databases, journals, or generated bitstreams. A new user clones the repository, installs Vivado 2025.1 with the matching device support, opens a Vivado shell, and runs the build command for the project they want. The `.xpr` is generated locally, then used in the Vivado GUI as usual.
+Commit the Tcl scripts, HDL, constraints, block design source, and instructions. Do not commit the generated `build/`, `.Xil/`, run databases, journals, or generated bitstreams. A new user clones the repository, installs Vivado 2026.1 with the matching device support, opens a Vivado shell, and runs the build command for the project they want. The `.xpr` is generated locally, then used in the Vivado GUI as usual.
 
 The main System Design has no standalone RTL folder at present. Its source is the Vivado block design and generated MIG configuration in `System_Design/bd/System.tcl`. The optional `System_Design/rtl/` folder is where future hand-written RTL can be placed.
