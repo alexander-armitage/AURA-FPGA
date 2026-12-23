@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-cd "$(dirname "$(realpath "$0")")/../../aura-linux"
+cd "$(dirname "$(realpath "$0")")/../aura-linux"
 machine=microblaze-generic-7a35t
 src=build/tmp/deploy/images/$machine
 dest=images/linux

@@ -70,11 +70,11 @@ The original board boot showed Linux 6.18.10, MicroBlaze v11.0 at 100 MHz, about
 
 ## 4. Rebuild from source
 
-Use a fresh checkout on a Linux filesystem, with no spaces in the path. Install Vivado and PetaLinux 2026.1 with their host dependencies. Use an AMD-supported Linux host where possible. The original build used unvalidated Ubuntu 26.04 and host compatibility patches in aura-linux/project-spec/meta-user. Allow network access and substantial free disk space. The previous build directory alone occupied 36 GiB.
+Use a fresh checkout on a Linux filesystem, with no spaces in the path. Install Vivado and PetaLinux 2026.1 with their host dependencies. Use an AMD-supported Linux host where possible. The original build used unvalidated Ubuntu 26.04 and host compatibility patches in `Petalinux/aura-linux/project-spec/meta-user`. Allow network access and substantial free disk space. The previous build directory alone occupied 36 GiB.
 
 ### FPGA
 
-The checked-in AURA-HW/System.xsa is the original handoff. To regenerate it, run from the checkout root with Vivado 2026.1 on PATH.
+The checked-in Petalinux/hardware/System.xsa is the original handoff. To regenerate it, run from the checkout root with Vivado 2026.1 on PATH.
 
 ```bash
 vivado -mode batch -source Vivado/Stripped_System_Design/build.tcl
@@ -92,12 +92,12 @@ source /home/PetaLinux/2026.1/settings.sh
 bash Petalinux/scripts/configure-linux.sh
 # Alternatively, after building the FPGA
 # bash Petalinux/scripts/configure-linux.sh Vivado/Stripped_System_Design/build/System.xsa
-(cd aura-linux && petalinux-build)
+(cd Petalinux/aura-linux && petalinux-build)
 bash Petalinux/scripts/boot-aura-jtag.sh --check
 ```
 
 Stop on errors. If BitBake reports that user namespaces are unavailable on Ubuntu, review the optional enable-build-userns.sh helper. It uses sudo to load an AppArmor profile until reboot for the specific PetaLinux Python executable under /home/PetaLinux/2026.1. Only use it with that trusted installation and administrator approval. Run it with Bash and retry the build. The normal workflow needs no settings.sh modifications.
 
-If images/linux is missing after a successful build but Yocto deployment files remain, run `bash Petalinux/scripts/collect-images.sh` from the root. It copies real files and refuses to overwrite differing images. Use the roughly 43 MiB linux.bin.ub-initramfs variant. The 11 MiB deployment link called linux.bin.ub lacks the bundled filesystem.
+If `Petalinux/aura-linux/images/linux` is missing after a successful build but Yocto deployment files remain, run `bash Petalinux/scripts/collect-images.sh` from the root. It copies real files and refuses to overwrite differing images. Use the roughly 43 MiB linux.bin.ub-initramfs variant. The 11 MiB deployment link called linux.bin.ub lacks the bundled filesystem.
 
 After checking the image, follow steps 2 and 3. Run `bash Petalinux/scripts/package-jtag.sh` to create the JTAG archive and checksum under release-assets. The archive contains the four boot files, this guide and the two host scripts for boot and USB permissions. Build helpers live in the source checkout.

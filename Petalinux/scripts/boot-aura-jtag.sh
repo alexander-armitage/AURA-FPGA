@@ -1,7 +1,7 @@
 #!/bin/bash
 # Run from Bash after sourcing PetaLinux. --check only prepares the files.
 set -euo pipefail
-cd "$(dirname "$(realpath "$0")")/../../aura-linux"
+cd "$(dirname "$(realpath "$0")")/../aura-linux"
 tools=${PETALINUX:-/home/PetaLinux/2026.1}
 mkimage="$tools/sysroots/x86_64-petalinux-linux/usr/bin/mkimage"
 xsdb="$tools/components/xsct/bin/xsdb"

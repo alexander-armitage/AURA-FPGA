@@ -18,7 +18,7 @@ AURA runs Linux on a 100 MHz MicroBlaze in an Artix-7 XC7A35T. The SOM has 256 M
 | --- | --- |
 | [SOM](FPGA_AURA/) and [carrier](FPGA_AURA_Dev_Kit/) | KiCad hardware |
 | [Stripped design](Vivado/Stripped_System_Design/build.tcl) | Vivado 2026.1 build for Linux |
-| [PetaLinux](aura-linux/project-spec/) | Kernel, U-Boot, root filesystem and host patches |
+| [PetaLinux](Petalinux/aura-linux/project-spec/) | Kernel, U-Boot, root filesystem and host patches |
 | [DDR3L validation](Petalinux/DDR-results.md) | Independent FPGA memory sweep and measured results |
 | [Other Vivado projects](Vivado/README.md) | Includes the full System design, separate from the Linux build |
 
