@@ -18,7 +18,7 @@ set jobs 8
 # ============================================================
 
 # Directory containing this script:
-#   AURA-FPGA/Vivado/scripts/
+#   AURA-FPGA/Vivado/System_Design/scripts/
 
 set script_dir [file dirname [file normalize [info script]]]
 
@@ -40,7 +40,7 @@ set build_dir "$project_dir/build"
 
 # Source directories
 
-set rtl_dir         "$root_dir/Vivado/System_Design/rtl"
+set rtl_dir         "$project_dir/rtl"
 set constraints_dir "$project_dir/constraints"
 set bd_script       "$project_dir/bd/System.tcl"
 
@@ -72,10 +72,6 @@ puts ""
 # CHECK SOURCE DIRECTORIES
 # ============================================================
 
-if {![file exists $rtl_dir]} {
-    error "RTL directory does not exist: $rtl_dir"
-}
-
 if {![file exists $constraints_dir]} {
     error "Constraints directory does not exist: $constraints_dir"
 }
@@ -86,14 +82,8 @@ if {![file exists $bd_script]} {
 
 
 # ============================================================
-# CLEAN PREVIOUS BUILD
+# PREPARE PROJECT OUTPUT DIRECTORY
 # ============================================================
-
-puts "Cleaning previous build..."
-
-if {[file exists $build_dir]} {
-    file delete -force $build_dir
-}
 
 file mkdir $build_dir
 
@@ -119,10 +109,13 @@ create_project \
 puts ""
 puts "Adding RTL..."
 
-set rtl_files [glob -nocomplain \
-    -directory $rtl_dir \
-    -types f \
-    *]
+set rtl_files {}
+if {[file isdirectory $rtl_dir]} {
+    set rtl_files [glob -nocomplain \
+        -directory $rtl_dir \
+        -types f \
+        *]
+}
 
 foreach file $rtl_files {
     puts "  Adding RTL: $file"

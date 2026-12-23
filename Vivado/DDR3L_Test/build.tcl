@@ -1,6 +1,8 @@
 # Run Vivado in an empty build directory: vivado -mode batch -source build.tcl
 set here [file dirname [file normalize [info script]]]
-create_project ddr3_test build -part xc7a35tftg256-2
+set output_dir [file join $here build]
+file mkdir $output_dir
+create_project ddr3_test [file join $output_dir ddr3_test] -part xc7a35tftg256-2 -force
 add_files [file join $here ddr_sweep.v]
 create_bd_design bench
 proc ip {name type} {

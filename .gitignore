@@ -44,8 +44,27 @@ fp-info-cache
 
 ./FPGA_AURA/.history_trim/
 
-# Vivado stuff
-build
+# Vivado generated output
+Vivado/**/build/
+Vivado/**/.Xil/
+Vivado/**/sustained-run/.Xil/
+*.jou
+*.log
+*.str
+*.logfile
+*.wdb
+*.pb
+*.rpt
+*.dcp
+*.bit
+*.ltx
+*.mcs
+*.bin
+*.cache/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.gen/
 
 *.jou
 *.log
