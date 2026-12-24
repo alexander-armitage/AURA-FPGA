@@ -69,11 +69,13 @@ Vivado/**/sustained-run/.Xil/
 *.sim/
 *.prm
 
+*_def_val.txt
+*_dump.txt
+dfx_runtime.txt
+
 *.jou
 *.log
 *.str
 *.logfile
 
-# Local AURA release packages
 /release-assets/
-/Vivado/Stripped_System_Design/Stripped_System_Design.xpr
