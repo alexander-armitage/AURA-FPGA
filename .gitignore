@@ -65,6 +65,9 @@ Vivado/**/sustained-run/.Xil/
 *.ip_user_files/
 *.runs/
 *.gen/
+*.xpr
+*.sim/
+*.prm
 
 *.jou
 *.log
