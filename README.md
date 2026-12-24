@@ -33,6 +33,12 @@ In order to challenge myself, this board was intended to be as multi-purpose as 
 
 This SoM is a reusable piece of hardware designed primarily for robotics applications, optimal control, and education.
 
+<div align="center">
+
+<img src="./.github/aura_fpga_routing_square_transparent.png" width=500px>
+
+</div>
+
 Specifications:
 - Artix 7 AMD FPGA - [XC7A35T-FTG256C]()
 - 2Gbit DDR3L RAM @ 800MT/s
@@ -49,9 +55,30 @@ In order to be able to brign up the SoM, a minimalist development kit was design
 
 For more infomation see [here](./FPGA_AURA_Dev_Kit/).
 
+### Status
+
+The hardware in [Release v1.0.0]() has been validated in a laboratory environment with functional DDR3L, non-volatile storage, stable power, and successfully ran Linux on a MicroBlaze soft core.
+
+For more information on this release go to [here]().
+
+
 ## Vivado (HDL) Overview
 
+### LED Blink
+### DDR3 Test
+
+### System Design
+<div align="center">
+
+<img src="./.github/block_diagram.png" width=500px>
+
+</div>
+
 ## Petalinux Overview
+
+## Future Work
+
+Next steps will be focused on moving away from AMD's legacy [petalinux](), and towards their [Embedded Design Framework]() to explore Yocto, custom AXI IP Block design, and to then add CI/CD to this repository.
 
 ## Releases
 
