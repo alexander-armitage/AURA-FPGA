@@ -2,11 +2,13 @@
 
 # AURA-FPGA
 
-This repository is the design of an Artix-7 FPGA based system-on-module (SoM) for educational purposes.
-
-This project is sponsored by **[PCBWay](https://www.pcbway.com/)**.
+**An Artix-7 FPGA based system-on-module (SoM) for educational purposes.**
 
 <img src="./.github/aura_fpga_final.png" width=500px>
+
+**Sponsored by**
+
+<img src="./.github/PCBWay.png" width=150px>
 
 </div>
 
