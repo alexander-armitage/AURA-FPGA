@@ -4,11 +4,13 @@
 
 **An Artix-7 FPGA based system-on-module (SoM) for educational purposes.**
 
-<img src="./.github/aura_fpga_final.png" width=500px>
+<img src="./.github/aura_fpga_final.png" width="90%">
+
+<br>
 
 **Sponsored by**
 
-<img src="./.github/PCBWay.png" width=150px>
+<img src="./.github/PCBWay.png" width="50%">
 
 </div>
 
@@ -35,7 +37,7 @@ This SoM is a reusable piece of hardware designed primarily for robotics applica
 
 <div align="center">
 
-<img src="./.github/aura_fpga_routing_square_transparent.png" width=500px>
+<img src="./.github/aura_fpga_routing_square_transparent.png" width="90%">
 
 </div>
 
@@ -70,7 +72,7 @@ For more information on this release go to [here]().
 ### System Design
 <div align="center">
 
-<img src="./.github/block_diagram.png" width=500px>
+<img src="./.github/block_diagram.png" width="90%">
 
 </div>
 
