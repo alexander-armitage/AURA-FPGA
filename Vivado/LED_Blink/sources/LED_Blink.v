@@ -36,7 +36,7 @@ module LED_Blink(
             counter <= 0;
             LED_state <= 0;
         end else begin
-            if (counter == 27'd499999999) begin
+            if (counter == 27'd49999999) begin
                 LED_state <= !LED_state;
                 counter <= 0;
             end else begin
