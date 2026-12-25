@@ -4,12 +4,12 @@ Use the stripped Artix-7 design with the AURA SOM and carrier. This loads the FP
 
 ## 1. Choose a starting point
 
-* **Prebuilt** – put the archive and checksum in an empty directory. Run the commands below there. Stay in that directory for steps 2 and 3.
+* **Prebuilt** – put the PetaLinux archive and SHA256SUMS in an empty directory. Run the commands below there. Stay in that directory for steps 2 and 3.
 * **Source checkout** – from the repository root follow step 4 first, then return to step 2. The Yocto build cache and compiled images are excluded from Git.
 
 ```bash
-sha256sum -c AURA-Linux-JTAG-v1.0.0.tar.gz.sha256
-tar -xzf AURA-Linux-JTAG-v1.0.0.tar.gz
+grep '  AURA-PetaLinux-v1.0.0.tar.gz$' SHA256SUMS | sha256sum -c -
+tar -xzf AURA-PetaLinux-v1.0.0.tar.gz
 ```
 
 Use a Linux host with AMD PetaLinux 2026.1 including XSDB, mkimage and hardware server support, Python 3, cable drivers and picocom. In the boot terminal set the installation root to match your machine. The prebuilt launcher uses the tools directly.
@@ -74,10 +74,10 @@ Use a fresh checkout on a Linux filesystem, with no spaces in the path. Install 
 
 ### FPGA
 
-The checked-in Petalinux/hardware/System.xsa is the original handoff. To regenerate it, run from the checkout root with Vivado 2026.1 on PATH.
+The checked-in Petalinux/hardware/System.xsa is the original handoff. The PetaLinux archive includes this XSA. To regenerate it, extract the separate Stripped System Design ZIP alongside the Petalinux directory or use a source checkout, then run from the extraction or checkout root with Vivado 2026.1 on PATH.
 
 ```bash
-(cd Vivado/Stripped_System_Design && vivado -mode batch -source scripts/Build.tcl)
+(cd Vivado/Stripped_System_Design && vivado -mode batch -source scripts/build.tcl)
 ```
 
 The script copies the block design and MIG inputs, generates the wrapper and builds under Vivado/Stripped_System_Design/build. Review `build/timing.rpt` before using the matching `build/System.bit` and `build/System.xsa`. The XSA includes the bitstream. Use the regenerated XSA with the configure command below and rebuild Linux. Move an existing build directory aside before rerunning. The full System project is independent.
@@ -100,4 +100,4 @@ Stop on errors. If BitBake reports that user namespaces are unavailable on Ubunt
 
 If `Petalinux/aura-linux/images/linux` is missing after a successful build but Yocto deployment files remain, run `bash Petalinux/scripts/collect-images.sh` from the root. It copies real files and refuses to overwrite differing images. Use the roughly 43 MiB linux.bin.ub-initramfs variant. The 11 MiB deployment link called linux.bin.ub lacks the bundled filesystem.
 
-After checking the image, follow steps 2 and 3. Run `bash Petalinux/scripts/package-jtag.sh` to create the JTAG archive and checksum under release-assets. The archive contains the four boot files, this guide and the two host scripts for boot and USB permissions. Build helpers live in the source checkout.
+After checking the image, follow steps 2 and 3. Run `bash Petalinux/scripts/package-jtag.sh` to create the JTAG archive and checksum under release-assets. The archive contains the four boot files, this guide and the two host scripts for boot and USB permissions. The complete PetaLinux release also includes the build helpers.
