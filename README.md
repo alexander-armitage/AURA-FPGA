@@ -61,7 +61,7 @@ This SoM is a reusable piece of hardware designed primarily for robotics applica
 Specifications:
 - Artix 7 AMD FPGA - [XC7A35T-2FTG256C](https://www.digikey.co.uk/en/products/detail/amd/XC7A35T-2FTG256C/5039502?srsltid=AY6E9623RKCBMnYNVO2iLbFNMROoTRaMtq608zlLiB0yduUNcHf8xr2S)
 - 2Gbit DDR3L RAM @ 800MT/s
-- LVDS 100MHz clock
+- LVCMOS33 100MHz clock
 - Quad Buck with 3V3@2A, 1V8@2A, 1V35@4A, 1V0@4A
 - 32MB SPI NOR flash storage
 - 2x Mezzanine connectors (120 pins total)
@@ -82,7 +82,7 @@ For more infomation see [here](./FPGA_AURA_Dev_Kit/).
 
 ### Status
 
-The hardware in [Release v1.0.0]() has been validated in a laboratory environment with functional DDR3L, non-volatile storage, stable power, and successfully ran Linux on a MicroBlaze soft core.
+The hardware in [Release v1.0.0](https://github.com/alexander-armitage/AURA-FPGA/releases/tag/v1.0.0) has been validated in a laboratory environment with functional DDR3L, non-volatile storage, stable power, and successfully ran Linux on a MicroBlaze soft core.
 
 For more information on this go to [here](#releases).
 

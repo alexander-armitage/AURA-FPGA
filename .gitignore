@@ -79,5 +79,3 @@ dfx_runtime.txt
 *.logfile
 
 /release-assets/
-
-/Petalinux/scripts/package-release.sh
