@@ -1,11 +1,10 @@
-# With no arguments use the local implementation, or the packaged pair on a fresh extraction.
+# With no arguments use the local implementation.
 if {![llength $argv]} {
-    set here [file dirname [file normalize [info script]]]
+    set here [file dirname [file dirname [file normalize [info script]]]]
     set impl [file join $here build ddr3_test ddr3_test.runs impl_1]
-    if {![file isdirectory $impl]} {set impl [file join $here prebuilt]}
     set argv [list [file join $impl bench_wrapper.bit] [file join $impl bench_wrapper.ltx]]
 }
-# vivado -mode batch -source test.tcl -tclargs <bitstream> <probes.ltx> [seconds]
+# vivado -mode batch -source scripts/test.tcl -tclargs <bitstream> <probes.ltx> [seconds]
 if {[llength $argv] ni {2 3}} {error "Supply the bench .bit and .ltx files, optionally a duration in seconds"}
 lassign $argv bit ltx duration
 if {$duration eq ""} {set duration 120}

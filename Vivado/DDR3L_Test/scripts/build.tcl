@@ -1,9 +1,11 @@
-# Run Vivado in an empty build directory: vivado -mode batch -source build.tcl
-set here [file dirname [file normalize [info script]]]
+set here [file dirname [file dirname [file normalize [info script]]]]
+set sources [file join $here sources]
+set constraints [file join $here constraints]
 set output_dir [file join $here build]
+if {[file exists $output_dir]} {error "Move $output_dir aside before a clean build"}
 file mkdir $output_dir
-create_project ddr3_test [file join $output_dir ddr3_test] -part xc7a35tftg256-2 -force
-add_files [file join $here ddr_sweep.v]
+create_project ddr3_test [file join $output_dir ddr3_test] -part xc7a35tftg256-2
+add_files [file join $sources ddr_sweep.v]
 create_bd_design bench
 proc ip {name type} {
     create_bd_cell -type ip -vlnv xilinx.com:ip:$type:* $name
@@ -15,7 +17,7 @@ set mig [ip ram mig_7series]
 # The standalone bench uses a 128-bit AXI interface.
 set ram_ip [get_ips [get_property CONFIG.Component_Name $mig]]
 set xml [file join [get_property IP_DIR $ram_ip] mig_b.prj]
-file copy -force [file join $here mig.prj] $xml
+file copy -force [file join $sources mig.prj] $xml
 set_property -dict {CONFIG.BOARD_MIG_PARAM Custom CONFIG.MIG_DONT_TOUCH_PARAM Custom CONFIG.RESET_BOARD_INTERFACE Custom CONFIG.XML_INPUT_FILE mig_b.prj} $mig
 set pll [ip refclk_gen clk_wiz]
 set_property -dict {CONFIG.PRIM_IN_FREQ 100 CONFIG.CLKOUT1_REQUESTED_OUT_FREQ 200 CONFIG.USE_RESET false CONFIG.USE_LOCKED true} $pll
@@ -49,7 +51,7 @@ set bd [get_files bench.bd]
 set_property synth_checkpoint_mode None $bd
 generate_target all $bd
 add_files [make_wrapper -files $bd -top]
-add_files -fileset constrs_1 [file join $here board.xdc]
+add_files -fileset constrs_1 [file join $constraints board.xdc]
 set_property top bench_wrapper [current_fileset]
 launch_runs impl_1 -to_step write_bitstream -jobs 4
 wait_on_run impl_1

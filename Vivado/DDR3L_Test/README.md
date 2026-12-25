@@ -1,10 +1,12 @@
-# AURA DDR3L sustained-load bench
+# DDR3L Test
 
-Copy this folder anywhere or extract the DDR3L release. It includes its own MIG configuration (`mig.prj`, 128-bit AXI), pin constraints and RTL. Vivado 2026.1 with Artix-7 support is sufficient. Neither system design nor PetaLinux is required.
+## Introduction
 
-**Save any work on the board first.** The sustained bench replaces all contents of external DDR and uses volatile FPGA configuration over JTAG.
+The DDR3L Test was developed to verify the external memory interface before booting Linux on the AURA FPGA. It exercises the entire 256 MiB of DDR3L independently of the MicroBlaze processor.
 
-## What runs on the board
+## Design Overview
+
+The [sweep engine](sources/ddr_sweep.v) communicates with the Memory Interface Generator (MIG) over AXI. The [MIG configuration](sources/mig.prj) defines the memory interface. The [board constraints](constraints/board.xdc) assign the system clock and status LEDs.
 
 After MIG calibration, the sweep engine writes 65,536 consecutive 4 KiB pages, starting at byte zero. It then reads all 65,536 pages in the same order. Each page is a 256-beat AXI burst. Each beat carries 16 bytes with every byte lane enabled. This covers byte addresses 0x00000000 through 0x0fffffff, including the last byte.
 
@@ -19,44 +21,42 @@ A 128-bit pattern depends on the beat address and pass number. Consecutive even/
 
 The first failure freezes the engine. The debug probes retain the failing byte address, expected and observed 128-bit data, and flags. Flag bits 0 through 3 denote data mismatch, incorrect read-burst length, read response error and write response error, respectively. For a write response error, the address identifies the burst and the read-data probes are inapplicable.
 
-## Running the test
+## Building the Project
 
-Open a Vivado shell in this folder (`Vivado/DDR3L_Test` in the archive). If building from source, run the following first. Skip it to use the release's prebuilt files.
+From `Vivado/DDR3L_Test` in the Vivado 2026.1 Tcl Console, with no project open, run the [build script](scripts/build.tcl). Move an existing `build/` directory aside first.
 
-```text
-vivado -mode batch -source build.tcl
+```tcl
+source scripts/build.tcl
 ```
 
-Power the board, connect JTAG and run the 120-second test.
+The build generates the FPGA bitstream and matching probes under `build/ddr3_test/ddr3_test.runs/impl_1/`. Open `build/ddr3_test/ddr3_test.xpr` to inspect the project.
+
+## Hardware Testing
+
+**Save any work on the board first. The test overwrites the entire contents of DDR3L memory.**
+
+Power the board, connect the JTAG programmer and close any open Hardware Manager connection. Run the [test script](scripts/test.tcl) from a Vivado shell in the same directory.
 
 ```text
-vivado -mode batch -source test.tcl
+vivado -mode batch -source scripts/test.tcl
 ```
 
-The script uses `build/ddr3_test/ddr3_test.runs/impl_1/` when present, otherwise `prebuilt/`. An incomplete implementation stops the test. To select the packaged pair explicitly and set the duration, use
+The default duration is 120 seconds. The host samples the hardware via VIO, checks calibration, progress and sticky errors, and prints status roughly every ten seconds. For the reported minimum byte count, it excludes the first sweep that may already be underway when sampling begins. Hardware keeps testing after the monitor exits, until a failure, power cycle or reconfiguration. The test leaves the boot flash unchanged.
+
+## Simulation
+
+The [simulation testbench](sources/ddr_sweep_tb.v) models two pages with AXI backpressure. It lets two passes finish, then flips one read bit at byte 4800. The simulation checks the counter, error flag, recorded address, and one-bit difference in the captured data. Run the following commands from an empty simulation directory created directly inside `Vivado/DDR3L_Test`.
 
 ```text
-vivado -mode batch -source test.tcl -tclargs prebuilt/bench_wrapper.bit prebuilt/bench_wrapper.ltx 120
-```
-
-Open `build/ddr3_test/ddr3_test.xpr` to inspect a local build.
-
-The duration is in seconds. The host samples the hardware via VIO, checks calibration, progress and sticky errors, and prints status roughly every ten seconds. For the reported minimum byte count, it excludes the first sweep that may already be underway when sampling begins. Hardware keeps testing after the monitor exits, until a failure, power cycle or reconfiguration. A power cycle restores the blink design saved in boot flash.
-
-## Checking the error detector in simulation
-
-`ddr_sweep_tb.v` models two pages with AXI backpressure. It lets two passes finish, then flips one read bit at byte 4800. The simulation checks the counter, error flag, recorded address, and one-bit difference in the captured data. From a scratch directory:
-
-```text
-xvlog <path-to-ddr3_test>/ddr_sweep.v <path-to-ddr3_test>/ddr_sweep_tb.v
+xvlog ../sources/ddr_sweep.v ../sources/ddr_sweep_tb.v
 xelab --timescale 1ns/1ps ddr_sweep_tb -s sweep_sim
 xsim sweep_sim -runall
 ```
 
-## Recorded board result
+## Results
 
-The [Vivado 2026.1 board run](ddr-2026.1.txt) completed at least 305 full sweeps in 120.135 seconds with zero error flags, for at least 1.36 GB/s of combined write and verified read payload.
+The Vivado 2026.1 board run completed at least 305 full sweeps in 120.135 seconds with zero error flags, for at least 1.36 GBps of combined write and verified read payload.
 
-### Earlier board run
+### Earlier Board Run
 
-The [hardware trace](hardware-result.txt) shows a 120.449-second observation. The pass counter rose from 2 to 309 with zero error flags. Excluding the sweep in progress at the start gives at least 306 whole write-and-verify sweeps within the interval, or **76.5 GiB written and 76.5 GiB read and verified**. The combined payload rate was at least 1.36 GB/s. The release includes the routed timing report alongside the prebuilt bitstream.
+The hardware trace shows a 120.449-second observation. The pass counter rose from 2 to 309 with zero error flags. Excluding the sweep in progress at the start gives at least 306 whole write-and-verify sweeps within the interval, or **76.5 GiB written and 76.5 GiB read and verified**. The combined payload rate was at least 1.36 GBps.
