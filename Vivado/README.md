@@ -46,4 +46,4 @@ The script creates the project and runs synthesis and implementation through bit
 
 Start with the [LED Blink Test](LED_Blink/) on the [SoM](../FPGA_AURA/) and [Development Kit](../FPGA_AURA_Dev_Kit/). Programming the FPGA over JTAG replaces the running design. The DDR3L test also overwrites the contents of external memory.
 
-The [Vivado 2026.1 DDR3L results](results/DDR3L_Test/ddr-2026.1.txt) and [earlier hardware trace](results/DDR3L_Test/hardware-result.txt) are retained separately from the project inputs.
+The [Vivado 2026.1 DDR3L results](Results/DDR3L_Test/ddr-2026.1.txt) and [earlier hardware trace](Results/DDR3L_Test/hardware-result.txt) are retained separately from the project inputs.
