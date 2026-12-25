@@ -40,9 +40,9 @@ set build_dir "$project_dir/build"
 
 # Source directories
 
-set rtl_dir         "$project_dir/rtl"
+set rtl_dir         "$project_dir/sources/rtl"
 set constraints_dir "$project_dir/constraints"
-set bd_script       "$project_dir/bd/System.tcl"
+set bd_script       "$project_dir/sources/System.tcl"
 
 
 # ============================================================
@@ -85,8 +85,8 @@ if {![file exists $bd_script]} {
 # PREPARE PROJECT OUTPUT DIRECTORY
 # ============================================================
 
+if {[file exists $build_dir]} {error "Move $build_dir aside before a clean build"}
 file mkdir $build_dir
-cd $build_dir
 
 
 # ============================================================
@@ -99,8 +99,7 @@ puts "Creating Vivado project..."
 create_project \
     $project_name \
     "$build_dir/$project_name" \
-    -part $part \
-    -force
+    -part $part
 
 
 # ============================================================
