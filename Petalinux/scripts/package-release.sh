@@ -1,29 +1,56 @@
 #!/bin/bash
-# Run on Linux after building the DDR bench and preparing the JTAG images.
+# Run on Linux after collecting Linux images.
 set -euo pipefail
 cd "$(dirname "$(realpath "$0")")/../.."
-if [[ -n $(git status --porcelain --untracked-files=normal) ]]; then
-    echo "Commit release sources before packaging. Check git status." >&2
-    exit 1
-fi
-out=release-assets
+version=v1.0.0
+out=$PWD/release-assets/$version
+mkdir -p "$out"
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+led=Vivado/LED_Blink
 ddr=Vivado/DDR3L_Test
-impl=$ddr/build/ddr3_test/ddr3_test.runs/impl_1
-hardware=(FPGA_AURA FPGA_AURA_Dev_Kit Schematic.pdf LICENSE)
-bench=("$ddr"/{README.md,board.xdc,mig.prj,build.tcl,test.tcl,ddr-2026.1.txt,hardware-result.txt,ddr_sweep.v,ddr_sweep_tb.v} LICENSE)
-extras=()
-for file in bench_wrapper.bit bench_wrapper.ltx bench_wrapper_timing_summary_routed.rpt; do
-    test -s "$impl/$file" || { echo "Missing $impl/$file" >&2; exit 1; }
-    extras+=("--add-file=$impl/$file")
+system=Vivado/Stripped_System_Design
+images=Petalinux/aura-linux/images/linux
+
+# Require the board and Linux sources to match the packaged hardware and boot files.
+git diff --quiet HEAD -- FPGA_AURA FPGA_AURA_Dev_Kit Petalinux LICENSE \
+    ':!**/README.md' ':!Petalinux/scripts/package-release.sh' || {
+    echo "Commit changes to design and Linux sources before packaging." >&2
+    exit 1
+}
+git ls-files -z FPGA_AURA FPGA_AURA_Dev_Kit Petalinux LICENSE \
+    ':!Petalinux/scripts/package-release.sh' |
+    tar --null -T - -cf - | tar -xf - -C "$work"
+
+for board in FPGA_AURA FPGA_AURA_Dev_Kit; do
+    cp "$board/README.md" "$work/$board/"
 done
-bash Petalinux/scripts/package-jtag.sh
-for ext in zip tar.gz; do
-    git archive -o "$out/AURA-Hardware-v1.0.0.$ext" HEAD "${hardware[@]}"
-    git archive -o "$out/AURA-DDR3L-v1.0.0.$ext" --prefix="$ddr/prebuilt/" "${extras[@]}" --prefix= HEAD "${bench[@]}"
+
+# KiCad can write local preferences beside the input schematic.
+mkdir "$work/pdf"
+cp FPGA_AURA_Dev_Kit/FPGA_AURA_Dev_Kit.kicad_sch "$work/pdf/"
+kicad-cli sch export pdf -o "$work/FPGA_AURA_Dev_Kit/Schematic.pdf" \
+    "$work/pdf/FPGA_AURA_Dev_Kit.kicad_sch"
+# Keep the project layout identical in Git and in the source ZIPs.
+for dir in "$led" "$ddr" "$system"; do
+    test -s "$dir/scripts/build.tcl"
+    # During a local preview the index can still contain renamed paths.
+    git ls-files -z --cached --others --exclude-standard -- "$dir"/{README.md,scripts,constraints,sources} |
+        while IFS= read -r -d '' file; do
+            if [[ -f "$file" ]]; then printf '%s\0' "$file"; fi
+        done | tar --null -T - -cf - | tar -xf - -C "$work"
 done
-git archive -o "$out/AURA-Vivado-v1.0.0.zip" HEAD Vivado/README.md Vivado/{System_Design,Stripped_System_Design} LICENSE
-git archive -o "$out/AURA-Stripped-v1.0.0.tar.gz" HEAD Vivado/Stripped_System_Design Petalinux LICENSE
-git rev-parse HEAD >"$out/SOURCE_COMMIT"
+mkdir -p "$work/$images"
+cp -L "$images/"{system.bit,system.dtb,u-boot.elf,linux.bin.ub} "$work/$images/"
+cd "$work"
+unzip -p Petalinux/hardware/System.xsa '*.bit' | cmp - "$images/system.bit"
+bash Petalinux/scripts/boot-aura-jtag.sh --check
+for pair in SoM-Hardware:FPGA_AURA Development-Kit-Hardware:FPGA_AURA_Dev_Kit \
+    LED-Blink-Test:$led DDR3L-Test:$ddr Stripped-System-Design:$system; do
+    zip -qr "AURA-${pair%:*}-$version.zip" LICENSE "${pair#*:}"
+done
+tar -czf "AURA-PetaLinux-$version.tar.gz" LICENSE Petalinux
+sha256sum AURA-* > SHA256SUMS
+cp AURA-* SHA256SUMS "$out/"
 cd "$out"
-sha256sum AURA-{Hardware,Stripped,Linux-JTAG,DDR3L}-v1.0.0.tar.gz AURA-{Hardware,Vivado,DDR3L}-v1.0.0.zip SOURCE_COMMIT >SHA256SUMS
 sha256sum -c SHA256SUMS
